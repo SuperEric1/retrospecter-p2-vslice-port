@@ -54,7 +54,7 @@ class InsatianCharacter extends SparrowCharacter {
 		if (doShake && currentStage == 'gluttony' && shakeStrength > 0.01)
     {
       var shakeSpeed:Float = 6.5 * event.elapsed;
-      PlayState.instance.camGame.shake(shakeStrength / 5, 0.04);
+      PlayState.instance.camGame.shake(shakeStrength / 7, 0.04);
       PlayState.instance.camHUD.shake(shakeStrength / 15, 0.04);
       shakeStrength = shakeStrength + (0 - shakeStrength) * shakeSpeed;
     }

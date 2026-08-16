@@ -232,7 +232,7 @@ class CatastrofiendSong extends Song
 
     if (screenShake && shakeStrength > 0.01 && !doingRoar) {
       var shakeSpeed:Float = 6.5 * event.elapsed;
-      PlayState.instance.camGame.shake(shakeStrength / 4, 0.04);
+      PlayState.instance.camGame.shake(shakeStrength / 8.5, 0.04);
       PlayState.instance.camHUD.shake(shakeStrength / 15, 0.04);
       shakeStrength = shakeStrength + (0 - shakeStrength) * shakeSpeed;
     }

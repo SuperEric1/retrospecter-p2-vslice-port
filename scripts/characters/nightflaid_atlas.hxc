@@ -11,6 +11,7 @@ import funkin.play.character.CharacterType;
 import funkin.play.character.AnimateAtlasCharacter;
 import funkin.modding.module.ModuleHandler;
 import StringTools;
+import haxe.ds.StringMap;
 
 //import supereric.retrospecter.modules.RetroGameUI;
 
@@ -22,7 +23,7 @@ class NightflaidCharacter extends AnimateAtlasCharacter
   }
 
   // Character color data
-  var characterColors:haxe.ds.StringMap<String, CharacterColorData> = new haxe.ds.StringMap();
+  var characterColors:StringMap<String, CharacterColorData> = new StringMap();
 
   // Animation tracking
   public var singSuffix:String = null;

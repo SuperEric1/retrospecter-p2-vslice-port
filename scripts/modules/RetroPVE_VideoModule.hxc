@@ -5,7 +5,6 @@
 package supereric.retrospecter.modules;
 
 import flixel.FlxG;
-import flixel.group.FlxTypedGroup;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
@@ -66,7 +65,7 @@ class RetroPVE_VideoModule extends Module
   /**
    * An group of video objects.
    */
-  public var videoSpriteGroup:FlxTypedGroup<PVE_VideoData> = new FlxTypedGroup();
+  public var videoSpriteGroup:Array<PVE_VideoData> = [];
 
   /**
    * Video players loaded ahead of time, grouped by their resolved file path.
@@ -155,7 +154,7 @@ class RetroPVE_VideoModule extends Module
       letterBoxing: blackBars,
       destroyOnClear: !isPreloaded
     };
-    videoSpriteGroup.add(trackedVideo);
+    videoSpriteGroup.push(trackedVideo);
 
     // A cached player may still have one-shot callbacks from an interrupted
     // attempt. Replace them before attaching callbacks for this occurrence.
@@ -169,7 +168,7 @@ class RetroPVE_VideoModule extends Module
     // If for some reason hxvlc shits itself or something, this error text will automatically show.
     videoSprite.bitmap.onEncounteredError.add(function() {
       if (trackedVideo != null && videoSpriteGroup != null) {
-        videoSpriteGroup.remove(trackedVideo, true);
+        videoSpriteGroup.remove(trackedVideo);
         trackedVideo = null;
       }
       if (videoSprite != null)
@@ -190,7 +189,7 @@ class RetroPVE_VideoModule extends Module
 
     videoSprite.bitmap.onEndReached.add(function() {
       if (trackedVideo != null && videoSpriteGroup != null) {
-        videoSpriteGroup.remove(trackedVideo, true);
+        videoSpriteGroup.remove(trackedVideo);
         trackedVideo = null;
       }
       if (fadeHUD)
@@ -421,7 +420,7 @@ class RetroPVE_VideoModule extends Module
    */
   function clearVideoSprites():Void
   {
-    for (video in videoSpriteGroup?.members)
+    for (video in videoSpriteGroup)
     {
       if (video?.videoSprite != null)
       {
@@ -447,7 +446,7 @@ class RetroPVE_VideoModule extends Module
         }
       }
     }
-    videoSpriteGroup.clear();
+    videoSpriteGroup.resize(0);
   }
 
   function isVideoPreloaded(videoSprite:FunkinVideoSprite):Bool
@@ -467,7 +466,7 @@ class RetroPVE_VideoModule extends Module
    */
   public function registerVideoForResync(videoSprite:FunkinVideoSprite, blackBars:FunkinSprite, ?resync:Bool = true):Void
   {
-    videoSpriteGroup.add({
+    videoSpriteGroup.push({
       videoSprite: videoSprite,
       config: {
         videoType: 1,
@@ -486,7 +485,7 @@ class RetroPVE_VideoModule extends Module
   /**
    * Gets the default video configuration.
    */
-  function getDefaultConfig():Void
+  function getDefaultConfig():PVE_ConfigData
   {
     // Reasonable defaults
     return {
@@ -505,7 +504,7 @@ class RetroPVE_VideoModule extends Module
     super.onUpdate(event);
     if (videoSpriteGroup == null || videoSpriteGroup.length == 0) return;
 
-    for (video in videoSpriteGroup.members)
+    for (video in videoSpriteGroup)
     {
       if (video?.videoSprite == null || video?.letterBoxing == null) continue;
 
@@ -524,7 +523,7 @@ class RetroPVE_VideoModule extends Module
       // Re-pause the video when we regain focus due to a weird bug.
       if (PlayState.instance?.isGamePaused)
       {
-        for (video in videoSpriteGroup.members)
+        for (video in videoSpriteGroup)
         {
           video.videoSprite.pause();
         }
@@ -535,7 +534,7 @@ class RetroPVE_VideoModule extends Module
   override function onStepHit(event:SongTimeScriptEvent):Void
   {
     super.onStepHit(event);
-    for (video in videoSpriteGroup.members)
+    for (video in videoSpriteGroup)
     {
       if (video.config.resync && video.videoSprite?.bitmap?.isPlaying)
       {
@@ -548,7 +547,7 @@ class RetroPVE_VideoModule extends Module
   {
     if (fadeOutTween != null) fadeOutTween.active = false;
     if (fadeInTween != null) fadeInTween.active = false;
-    for (video in videoSpriteGroup.members)
+    for (video in videoSpriteGroup)
     {
       video.videoSprite.pause();
       if (video.config.resync)
@@ -563,7 +562,7 @@ class RetroPVE_VideoModule extends Module
   {
     if (fadeOutTween != null) fadeOutTween.active = true;
     if (fadeInTween != null) fadeInTween.active = true;
-    for (video in videoSpriteGroup.members)
+    for (video in videoSpriteGroup)
     {
       video.videoSprite.resume();
     }

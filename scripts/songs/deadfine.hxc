@@ -167,17 +167,19 @@ class DeadfineSong extends Song
       playState.tweenCameraToPosition(1060, 150, 0);
       playState.currentCameraZoom = 0.8;
 
-      for (i in 0...4) {
-        var strum = PlayState.instance.playerStrumline.strumlineNotes.members[i];
-        FlxTween.cancelTweensOf(strum, ["alpha"]);
-        strum.alpha = 0;
+      if (modcharts) {
+        for (i in 0...4) {
+          var strum = PlayState.instance.playerStrumline.strumlineNotes.members[i];
+          FlxTween.cancelTweensOf(strum, ["alpha"]);
+          strum.alpha = 0;
 
-        strum = PlayState.instance.opponentStrumline.strumlineNotes.members[i];
-        FlxTween.cancelTweensOf(strum, ["alpha"]);
-        strum.alpha = 0;
+          strum = PlayState.instance.opponentStrumline.strumlineNotes.members[i];
+          FlxTween.cancelTweensOf(strum, ["alpha"]);
+          strum.alpha = 0;
+        }
+        PlayState.instance.playerStrumline.alpha = 0;
+        PlayState.instance.opponentStrumline.alpha = 0;
       }
-      PlayState.instance.playerStrumline.alpha = 0;
-      PlayState.instance.opponentStrumline.alpha = 0;
     }
   }
 

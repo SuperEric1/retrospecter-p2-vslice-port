@@ -29,6 +29,8 @@ import funkin.ui.MusicBeatState;
 import funkin.ui.freeplay.FreeplayState;
 import funkin.ui.story.StoryMenuState;
 import funkin.Paths;
+import funkin.ui.options.OptionsState;
+import funkin.ui.debug.DebugMenuSubState;
 import funkin.ui.FullScreenScaleMode;
 import funkin.ui.credits.CreditsState;
 import funkin.Preferences;
@@ -880,7 +882,7 @@ class RetroMainMenu extends MusicBeatState
   function goToOptions():Void
   {
     var stateFunc:Dynamic = function():FlxState {
-      return new funkin.ui.options.OptionsState();
+      return new OptionsState();
     };
 
     FunkinMemory.cacheSound(Paths.sound('menus/boot'));
@@ -1271,7 +1273,7 @@ class RetroMainMenu extends MusicBeatState
 
     if (!FlxG.onMobile && goMENU) {
       persistentUpdate = false;
-      FlxG.state.openSubState(new funkin.ui.debug.DebugMenuSubState());
+      FlxG.state.openSubState(new DebugMenuSubState());
     }
 
     // Resetar timer se teve input

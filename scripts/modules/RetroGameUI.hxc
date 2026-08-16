@@ -609,7 +609,7 @@ class RetroGameUI extends Module {
 
   var statsFontSizeOLD:Float = FlxG.onMobile ? 35 : 30;
   var statsFontSize:Float = FlxG.onMobile ? 0.52 : 0.47;
-  var statsTextMargin:Array<Float> = [FlxG.onMobile ? 0 : 60, 30];
+  var statsTextMargin:Array<Float> = [FlxG.width > 1280 ? 0 : 60, 30];
   function createStatsDisplay():Void {
     var zIndex = 9999;
     var camera = PlayState.instance.camHUD;
