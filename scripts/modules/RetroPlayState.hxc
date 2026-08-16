@@ -1873,7 +1873,7 @@ class RetroPlayState extends Module {
       if (sakuAlpha > 0.01 && sakuTime != -1) sakuTime += event.elapsed;
       if (sakuTime > songLength * 0.75) {
         sakuTime = -1;
-        if (songId == 'hard-ache') RetroAchievements.award('lust-specialnotes', true, true, true);
+        if (songId == 'hard-ache') RetroAchievements.award('lust-specialnotes', true, true);
       }
       //trace (sakuTime + ' ' + songLength * 0.75);
     }
