@@ -1324,6 +1324,20 @@ class RetroOptionsState extends Module
         name: RetroLanguage.t("options.custom_menus"),
         description: RetroLanguage.t("options.custom_menus.desc"),
       },
+      {
+        id: "retroUnlockSongs",
+        type: OptionType.CHECKBOX,
+        defaultValue: false,
+        name: RetroLanguage.t("options.unlock_songs"),
+        description: RetroLanguage.t("options.unlock_songs.desc"),
+      },
+      {
+        id: "retroUnlockStory",
+        type: OptionType.CHECKBOX,
+        defaultValue: false,
+        name: RetroLanguage.t("options.unlock_story"),
+        description: RetroLanguage.t("options.unlock_story.desc"),
+      },
 
 
       /* Template options

@@ -99,6 +99,12 @@ options.combooffsety.desc = "Move the judgement pop-up vertically (combo, score 
 options.custom_menus = "Custom Menus"
 options.custom_menus.desc = "Enables the mod's custom menus. Disable this if you want the original FNF menus back."
 
+options.unlock_songs = "Unlock All Songs"
+options.unlock_songs.desc = "NOT RECOMMENDED. Enable this to unlock all songs, if you're having problems unlocking them."
+
+options.unlock_story = "Unlock All Weeks"
+options.unlock_story.desc = "NOT RECOMMENDED. Enable this to unlock all weeks, if you're having problems unlocking them."
+
 # - MISC -
 warnings.language_select.title = "LANGUAGE SELECTION"
 warnings.language_select.desc = "Select your preferred language below.\nThe entire mod experience, including <y>all text<y>, <y>menus<y>, and <y>dialogs<y>, will be translated accordingly.\nYour choice will be remembered, and you can always change it in the options menu."

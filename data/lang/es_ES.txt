@@ -100,6 +100,12 @@ options.combooffsety.desc = "Mueve verticalmente el texto del juicio (combo, pun
 options.custom_menus = "Menus Personalizados"
 options.custom_menus.desc = "Activa los menús personalizados del mod. Desactívalo si prefieres los menús originales de FNF."
 
+options.unlock_songs = "Desbloquear Canciones"
+options.unlock_songs.desc = "NO RECOMENDADO. Activa esto para desbloquear todas las canciones si tienes problemas para desbloquearlas."
+
+options.unlock_story = "Desbloquear Semanas"
+options.unlock_story.desc = "NO RECOMENDADO. Activa esto para desbloquear todas las semanas si tienes problemas para desbloquearlas."
+
 # - MISC -
 warnings.language_select.title = "SELECCIÓN DE IDIOMA"
 warnings.language_select.desc = "Selecciona tu idioma preferido.\nToda la experiencia del mod, incluidos <y>todos los textos<y>, <y>menús<y> y <y>diálogos<y>, se traducirá según tu elección.\nTu selección se guardará y podrás cambiarla en cualquier momento desde el menú de opciones."

@@ -100,6 +100,12 @@ options.combooffsety.desc = "Mova o pop-up de julgamento verticalmente (combo, p
 options.custom_menus = "Menus Customizados"
 options.custom_menus.desc = "Ativa os menus customizados do mod. Desative isso se quiser os menus originais do FNF de volta."
 
+options.unlock_songs = "Desbloquear Musicas"
+options.unlock_songs.desc = "NÃO RECOMENDADO. Ative isso para desbloquear todas as músicas, caso esteja com problemas para desbloqueá-las."
+
+options.unlock_story = "Desbloquear Semanas"
+options.unlock_story.desc = "NÃO RECOMENDADO. Ative isso para desbloquear todas as semanas, caso esteja com problemas para desbloqueá-las."
+
 # - MISC -
 warnings.language_select.title = "SELEÇÃO DE IDIOMA"
 warnings.language_select.desc = "Selecione seu idioma preferido abaixo.\nToda a experiência do mod, incluindo <y>todos os textos<y>, <y>menus<y> e <y>diálogos<y>, será traduzida de acordo.\nSua escolha será lembrada e você sempre pode alterá-la no menu de opções."

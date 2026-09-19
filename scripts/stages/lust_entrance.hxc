@@ -197,7 +197,7 @@ class LustEntrance extends Stage {
         rim = new DropShadowShader();
         //rim.setAdjustColor(-1, 0, -4, 0); // brilho, hue, contraste e saturação
         rim.color = shaderColor1;
-        rim.antialiasAmt = 0;
+        //rim.antialiasAmt = 0;
       }
 
     if (charType == CharacterType.BF && character.characterId == 'bf-retrospecter') {

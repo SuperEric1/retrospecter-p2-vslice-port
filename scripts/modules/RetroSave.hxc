@@ -23,10 +23,20 @@ class RetroSave extends Module
   }
   public static function isUnlockSongs():Bool {
     if (!_initialized) initStatic();
+
+    var save:Save = Save.instance;
+    if (save.modOptions.exists("retroUnlockSongs") && save.modOptions.get("retroUnlockSongs"))
+      return true;
+
     return unlockSongs == "true";
   }
   public static function isUnlockStory():Bool {
     if (!_initialized) initStatic();
+
+    var save:Save = Save.instance;
+    if (save.modOptions.exists("retroUnlockStory") && save.modOptions.get("retroUnlockStory"))
+      return true;
+
     return unlockStory == "true";
   }
   public static function isResetWarns():Bool {
@@ -115,6 +125,11 @@ class RetroSave extends Module
 
     if (!save.modOptions.exists("retroCustomMenus"))
       save.modOptions.set("retroCustomMenus", true);
+
+    if (!save.modOptions.exists("retroUnlockSongs"))
+      save.modOptions.set("retroUnlockSongs", false);
+    if (!save.modOptions.exists("retroUnlockStory"))
+      save.modOptions.set("retroUnlockStory", false);
 
     if (!save.modOptions.exists("retroComboOffX"))
       save.modOptions.set("retroComboOffX", 0);
