@@ -5,7 +5,7 @@
   "fallback": "funkin",
   "assets": {
     "note": {
-      "assetPath": "shared:notes",
+      "assetPath": "gameplay/notestyles/funkin/notes",
       "scale": 0.7,
       "data": {
         "left": { "prefix": "noteLeft" },
@@ -15,7 +15,7 @@
       }
     },
     "noteStrumline": {
-      "assetPath": "shared:noteStrumline",
+      "assetPath": "gameplay/notestyles/funkin/note-strumline",
       "scale": 0.7,
       "offsets": [0, 0],
       "data": {
@@ -38,12 +38,12 @@
       }
     },
     "holdNote": {
-      "assetPath": "NOTE_hold_assets",
+      "assetPath": "gameplay/notestyles/funkin/note-holds",
       "scale": 0.7,
       "data": {}
     },
     "noteSplash": {
-      "assetPath": "shared:noteSplashes/retroNoteSplashes",
+      "assetPath": "gameplay/notestyles/funkin/note-splashes",
       "alpha": 0.8,
       "offsets": [0, -20],
       "data": {
@@ -72,25 +72,25 @@
       "data": {
         "enabled": true,
         "left": {
-          "assetPath": "shared:holdCoverPurple",
+          "assetPath": "gameplay/notestyles/funkin/hold-cover-left",
           "start": { "prefix": "holdCoverStartPurple" },
           "hold": { "prefix": "holdCoverPurple" },
           "end": { "prefix": "holdCoverEndPurple" }
         },
         "right": {
-          "assetPath": "shared:holdCoverRed",
+          "assetPath": "gameplay/notestyles/funkin/hold-cover-right",
           "start": { "prefix": "holdCoverStartRed" },
           "hold": { "prefix": "holdCoverRed" },
           "end": { "prefix": "holdCoverEndRed" }
         },
         "up": {
-          "assetPath": "shared:holdCoverGreen",
+          "assetPath": "gameplay/notestyles/funkin/hold-cover-up",
           "start": { "prefix": "holdCoverStartGreen" },
           "hold": { "prefix": "holdCoverGreen" },
           "end": { "prefix": "holdCoverEndGreen" }
         },
         "down": {
-          "assetPath": "shared:holdCoverBlue",
+          "assetPath": "gameplay/notestyles/funkin/hold-cover-down",
           "start": { "prefix": "holdCoverStartBlue" },
           "hold": { "prefix": "holdCoverBlue" },
           "end": { "prefix": "holdCoverEndBlue" }
