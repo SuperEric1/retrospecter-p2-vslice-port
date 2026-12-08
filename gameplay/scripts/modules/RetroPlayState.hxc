@@ -959,8 +959,8 @@ class RetroPlayState extends Module {
     songId = PlayState.instance?.currentChart?.song?.id ?? '';
 
     if (!hasLoadedUIElements) {
-      ogDadId = PlayState.instance.currentStage.getDad().characterId;
-      ogBfId = PlayState.instance.currentStage.getBoyfriend().characterId;
+      ogDadId = PlayState.instance.currentStage.getDad()?.characterId ?? null;
+      ogBfId = PlayState.instance.currentStage.getBoyfriend()?.characterId ?? null;
       retroGameUI = ModuleHandler.getModule('RetroGameUI');
       poisonAmount = 0;
       hasStoredStrums = false;
@@ -1818,8 +1818,8 @@ class RetroPlayState extends Module {
     // Winning plus icon animation (for characters that have it, like Zerktro.)
     // it's not using healthLerp so if the player is dying rapdly, the icon can show
     if (PlayState.instance.health <= 0.1 && PlayState.instance.iconP2?.animation?.curAnim != 'winningPlus'
-        && PlayState.instance.iconP2.hasAnimation('winningPlus')) {
-      PlayState.instance.iconP2.animation.play('winningPlus');
+        && PlayState.instance.iconP2?.hasAnimation('winningPlus')) {
+      PlayState.instance.iconP2?.animation.play('winningPlus');
     }
 
     if (poisonSprite != null && poisonSprite?.alive && poisonSprite?.active && PlayState.instance.iconP1 != null) {

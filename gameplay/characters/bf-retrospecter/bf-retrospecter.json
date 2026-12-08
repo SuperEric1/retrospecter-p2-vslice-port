@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "name": "Bf (RetroSpecter)",
-  "assetPath": "gameplay/characters/bf-retrospecter/BOYFRIEND_Retro",
   "renderType": "multisparrow",
+  "assetPath": "gameplay/characters/bf-retrospecter/BOYFRIEND_Retro",
   "startingAnimation": "idle",
   "danceEvery": 1,
   "singTime": 4,
@@ -10,7 +10,6 @@
   "scale": 1,
   "healthIcon": {
     "offsets": [-15, 0],
-    "id": "bf_default",
     "isPixel": false,
     "flipX": false,
     "scale": 0.75

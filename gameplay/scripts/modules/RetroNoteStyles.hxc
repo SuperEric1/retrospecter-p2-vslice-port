@@ -146,8 +146,8 @@ class RetroNoteStyles extends Module {
 	}
 
 	public function applyCustomNoteStyles():Void {
-		var dadCharacterId:String = PlayState.instance.currentStage.getDad().characterId;
-		var boyfriendCharacterId:String = PlayState.instance.currentStage.getBoyfriend().characterId;
+		var dadCharacterId:String = PlayState.instance.currentStage.getDad()?.characterId ?? null;
+		var boyfriendCharacterId:String = PlayState.instance.currentStage.getBoyfriend()?.characterId ?? null;
 
 		if (_opponentStyle != null && _opponentStyle != currentOppStyle) {
 			var dadNoteStyle = NoteStyleRegistry.instance.fetchEntry(_opponentStyle);

@@ -22,6 +22,7 @@ class RetroGirlfriendHandler extends Module {
     super('RetroGirlfriendHandler');
   }
 
+  var isRetro:Bool = false;
   var speaker:StageProp;
   var path:String = 'girlfriends/speaker/';
   var speakerPaths:StringMap<String, String> = [

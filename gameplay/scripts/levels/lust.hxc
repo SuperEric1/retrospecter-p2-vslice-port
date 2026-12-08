@@ -27,7 +27,7 @@ class LustLevel extends Level
       list.remove("hard-ache");
     }
 
-    if (Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
+    if (FlxG.state != null && Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
     {
       list.remove("fuzzy-feeling");
       list.remove("heartmelter");

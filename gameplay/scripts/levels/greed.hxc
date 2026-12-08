@@ -21,7 +21,7 @@ class GreedLevel extends Level
   {
     var list:Array<String> = super.getSongs();
 
-    if (Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
+    if (FlxG.state != null && Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
     {
       list.remove("sweet-talk");
       list.remove("embuzzle");
@@ -49,7 +49,7 @@ class GreedLevel extends Level
   private function hasBeatenThis():Bool
   {
     if (RetroSave.isUnlockSongs()) return true;
-    
+
     for (diff in Constants.DEFAULT_DIFFICULTY_LIST)
     {
       if ((Save.instance.getLevelScore('40-greed', diff)?.score ?? 0) > 0) return true;

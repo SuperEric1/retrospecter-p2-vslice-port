@@ -20,6 +20,7 @@ import funkin.data.song.SongRegistry;
 import funkin.play.cutscene.CutsceneType;
 import funkin.play.cutscene.VideoCutscene;
 import funkin.play.stage.StageProp;
+import funkin.play.stage.Stage;
 import funkin.play.PlayStatePlaylist;
 import funkin.modding.module.ModuleHandler;
 import funkin.graphics.FunkinSprite;
@@ -34,6 +35,8 @@ class SatisfractureSong extends Song
 {
   var tweens = [];
   var pausedTweens = [];
+  var playState:PlayState = null;
+  var playStage:Stage = null;
 
   var ghostTap = Constants.GHOST_TAPPING;
   var hasPlayedInGameCutscene:Bool;

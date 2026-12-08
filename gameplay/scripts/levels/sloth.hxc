@@ -21,7 +21,7 @@ class SlothLevel extends Level
   {
     var list:Array<String> = super.getSongs();
 
-    if (Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
+    if (FlxG.state != null && Std.isOfType(FlxG.state.subState, FreeplayState) && !hasBeatenThis())
     {
       list.remove("lullabyte");
       list.remove("slowstopper");

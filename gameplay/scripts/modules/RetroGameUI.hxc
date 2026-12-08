@@ -172,8 +172,8 @@ class RetroGameUI extends Module {
       var playState = PlayState.instance;
       var playStage = PlayState.instance.currentStage;
       var songId = playState.currentSong.id.toLowerCase();
-      ogBfId = playStage.getBoyfriend().characterId.toLowerCase();
-      ogDadId = playStage.getDad().characterId.toLowerCase();
+      ogBfId = playStage.getBoyfriend()?.characterId.toLowerCase() ?? null;
+      ogDadId = playStage.getDad()?.characterId.toLowerCase() ?? null;
       globalTimerManager = new FlxTimerManager();
 
       // Check if Story Mode
@@ -219,7 +219,6 @@ class RetroGameUI extends Module {
       // HEALTH BARS
       var defaultScale:Array<Float, Float> = [0.5, 0.5];
       var fillDirection:Array<Float, Float> = [1500, 80];
-      cutOffset = 0;
 
       playState.healthBar.y += downscroll ? -17 : 0;
       playState.healthBar.visible = false;
