@@ -17,7 +17,7 @@ import funkin.save.Save;
 import flixel.graphics.frames.FlxAtlasFrames;
 import funkin.FunkinMemory;
 import funkin.mobile.ui.FunkinBackButton;
-import funkin.mobile.ui.FunkinButton;
+import funkin.touch.ui.FunkinButton;
 import funkin.util.Constants;
 import funkin.util.TouchUtil;
 import funkin.util.HapticUtil;
@@ -30,7 +30,7 @@ import funkin.ui.freeplay.FreeplayState;
 import funkin.ui.story.StoryMenuState;
 import funkin.Paths;
 import funkin.ui.options.OptionsState;
-import funkin.ui.debug.DebugMenuSubState;
+// import funkin.ui.debug.DebugMenuSubState;
 import funkin.ui.FullScreenScaleMode;
 import funkin.ui.credits.CreditsState;
 import funkin.Preferences;
@@ -1271,10 +1271,10 @@ class RetroMainMenu extends MusicBeatState
 
     if (goBACK) goBack();
 
-    if (!FlxG.onMobile && goMENU) {
+    /*if (!FlxG.onMobile && goMENU) {
       persistentUpdate = false;
       FlxG.state.openSubState(new DebugMenuSubState());
-    }
+    }*/
 
     // Resetar timer se teve input
     if (hadInput && hasSelection && !isBusy) {

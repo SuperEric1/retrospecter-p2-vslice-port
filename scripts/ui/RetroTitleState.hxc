@@ -10,7 +10,6 @@ import flixel.util.FlxTimerManager;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.util.HapticUtil;
-import funkin.audio.visualize.SpectogramSprite;
 import funkin.graphics.shaders.ColorSwap;
 import funkin.graphics.shaders.LeftMaskShader;
 import funkin.graphics.FunkinSprite;

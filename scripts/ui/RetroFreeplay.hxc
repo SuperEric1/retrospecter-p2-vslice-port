@@ -13,7 +13,7 @@ import flixel.FlxG;
 import funkin.Paths;
 import funkin.modding.base.ScriptedFlxRuntimeShader;
 import openfl.filters.ShaderFilter;
-import openfl.utils.Assets;
+import openfl.Assets;
 import funkin.data.song.SongRegistry;
 import funkin.play.song.Song;
 import Std;

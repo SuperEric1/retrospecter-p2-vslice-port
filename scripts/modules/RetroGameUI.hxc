@@ -1270,7 +1270,7 @@ class RetroGameUI extends Module {
     super.onDestroy(event);
     hasBeenCreated = false;
     isPlayerIconAnimated = false;
-    isPlayerOppAnimated = false;
+    isOppIconAnimated = false;
     ogBarTexture = null;
     cancelTweens(false);
     notesHit = 0;

@@ -31,6 +31,7 @@ class DeadfineSong extends Song
   var jazzFlipMode:Bool = true;
   var hasStoredStrums:Bool = false;
   var hasPlayedDialogue:Bool = false;
+  var hasPlayedEndDialogue:Bool = false;
 
   var modcharts:Bool = true;
   var flashingLights:Bool = true;
