@@ -123,7 +123,7 @@ class RetroPlayState extends Module {
   // Insatian Notes - Sistema de buracos que cobrem a tela
   var holeSprites:Array<FunkinSprite> = [];
   var insatianHolesTimer:FlxTimer = null;
-  var insatianNoteDamage:Float = Constants.HEALTH_MAX * 0.33; // 32%
+  var insatianNoteDamage:Float = 0.5;
   var insatianNoteCounter:Int = 0;
   var insatianHits:Int = 0; // lemme hit PLEASE
   var collapseAch:Bool = false;
@@ -157,6 +157,8 @@ class RetroPlayState extends Module {
   var atroWaveFrequency:Float = 0;
   var atroWaveSpeed:Float = 0;
   var atroMechanicTimer:FlxTimer = null;
+  var atroDrainTimer:FlxTimer = null;
+  var atroDrainActive:Bool = false;
   var atroMechanicTweens:Array<FlxTween> = [];
   var atroDarkness:FunkinSprite;
   var atroHitCounter:Int = 0; // Caso ultrapasse de 3, matar o jogador.
@@ -167,6 +169,41 @@ class RetroPlayState extends Module {
   var dozircHitCounter:Int = 0;
   var dozircHits:Int = 0;
   var electricSpawned:Int = 0;
+
+  var dozircShader:ScriptedFlxRuntimeShader = null;
+  var dozircFilter:ShaderFilter = null;
+  var dozircShaderActive:Bool = false;
+  var dozircSpiralAngle:Float = 0;
+  var dozircSpiralSpeed:Float = 0;
+  var dozircSpiralRadius:Float = 0;
+  var dozircSpiralTargetRadius:Float = 0;
+  var dozircSpiralDeceleration:Float = 0;
+  var dozircIntensity:Float = 0;
+  var dozircMechanicDuration:Float = 0;
+  var dozircMechanicElapsed:Float = 0;
+  var dozircCamOffsetX:Float = 0;
+  var dozircCamOffsetY:Float = 0;
+  static var dozircConfig = {
+    // Spiral camera motion
+    spiralInitialSpeed: 3.0,
+    spiralTargetRadius: 15.0,
+    spiralRadiusGrowSpeed: 20.0,
+    spiralDeceleration: 0.9,
+    spiralMinSpeedFactor: 0.1,
+    spiralDecelMultiplier: 2.0,
+
+    intensityStart: 1.5,
+    intensityEnd: 0.0,
+    intensityCurveExponent: 2.0,
+
+    spiralCurveExponent: 1.5,
+
+    // Shader blur offset
+    blurOffsetScale: 0.015,
+
+    // Camera reset
+    cameraResetOnDeactivate: true,
+  };
 
   // Saku Notes - Fumaça que cobre a tela
   //var sakuMechanicTimer:FlxTimer = null;
@@ -321,7 +358,8 @@ class RetroPlayState extends Module {
     var noteDir = event.note.noteData.getDirection();
     var isPractice = PlayState.instance.isPracticeMode;
 
-    checkHealthCap(event.note.healthChange);
+    if (isDrugged && event.healthChange > 0) event.healthChange = 0;
+    checkHealthCap(event.healthChange);
 
     // Prevenir que notas sejam acertadas em strums bloqueados
     if (isStrumLocked.get(noteDir)) {
@@ -391,7 +429,7 @@ class RetroPlayState extends Module {
         loadBeamSprites();
       }
 
-      playBeamAnimation(noteDir, 5.4);
+      playBeamAnimation(noteDir);
       FlxG.sound.play(Paths.sound('noteSounds/beam'));
 
       event.doesNotesplash = false;
@@ -412,6 +450,13 @@ class RetroPlayState extends Module {
         FunkinMemory.cacheTexture(Paths.image('gluttony/hole', 'shared'));
       }
 
+      var insatianDifficulty:String = PlayState.instance.currentDifficulty.toLowerCase();
+      insatianNoteDamage = switch (insatianDifficulty) {
+        case 'easy': 0.4;
+        case 'hard': 0.666;
+        default: 0.5;
+      };
+
       event.doesNotesplash = false;
 
       if (insatianHolesTimer != null) {
@@ -431,17 +476,20 @@ class RetroPlayState extends Module {
 
       insatianNoteCounter += 1;
       insatianHits += 1;
-      var holeMin:Int = 2;
-      var holeMax:Int = 10;
-      if (insatianNoteCounter > 1) {
-        var multiplier = FlxG.random.int(2, 4) * (insatianNoteCounter / 2);
-        holeMin += multiplier * insatianNoteCounter;
-        holeMax += multiplier * insatianNoteCounter;
+      for (hole in holeSprites) {
+        if (hole != null) hole.destroy();
       }
+      holeSprites = [];
 
-      for (i in holeMin...holeMax + 1) {
+      var holeCount:Int = FlxG.random.int(10, 40);
+      var difficultyScale:Float = switch (insatianDifficulty) {
+        case 'easy': 3;
+        case 'hard': 7;
+        default: 5;
+      };
+      for (i in 0...holeCount) {
         var hole = FunkinSprite.create(0, 0);
-        var size = FlxG.random.float(FlxG.height * 0.15, FlxG.height * 0.35);
+        var size = FlxG.height * FlxG.random.float(0.2, 0.5) * (difficultyScale / 10);
         hole.frames = Paths.getSparrowAtlas('gluttony/hole');
         hole.animation.addByPrefix('idle', 'void', 24, true);
         hole.animation.play('idle');
@@ -459,9 +507,7 @@ class RetroPlayState extends Module {
 
       // Cortar a vida do player/aplicar dano
       checkHealthCap();
-      // Se for o quarto hit, matar o jogador de vez
       if (insatianNoteCounter >= 4 && !isPractice) PlayState.instance.health -= insatianNoteDamage;
-
       if (insatianNoteCounter == 3 || PlayState.instance.health <= insatianNoteDamage) collapseAch = true;
 
       var baseTime:Float = 6;
@@ -528,16 +574,17 @@ class RetroPlayState extends Module {
         return;
       }
 
-      var fullHealth = getHealthPercent(100);
-      var halfHealth = getHealthPercent(65);
-      var baseDamage:Float = Constants.HEALTH_MAX / 2;
-      var minDamage:Float = baseDamage * 0.2;
-      var nearDeathTarget:Float = Constants.HEALTH_MAX * 0.4;
       scytheHits += 1;
-
-      if (fullHealth > halfHealth) {
-        PlayState.instance.health -= baseDamage;
+      var healthBefore:Float = PlayState.instance.health;
+      if (healthBefore > 0.66) {
+        PlayState.instance.health = Math.max(0.1, healthBefore - 1.0);
       } else {
+        PlayState.instance.health -= 1.0;
+      }
+      var fullHealth:Float = healthBefore;
+      var nearDeathTarget:Float = 0;
+      var minDamage:Float = 0;
+      if (false) {
         // Se tiver menos de 50% (ou exatamente 50%)
         // Calculamos o dano necessário para chegar no "nearDeathTarget"
         var damageToApply:Float = fullHealth - nearDeathTarget;
@@ -565,6 +612,12 @@ class RetroPlayState extends Module {
 
       atroHitCounter += 1;
       atroHitCounterTotal += 1;
+      if (atroDrainTimer != null) atroDrainTimer.cancel();
+      atroDrainActive = true;
+      atroDrainTimer = new FlxTimer(globalTimerManager).start(5, function(tmr:FlxTimer) {
+        atroDrainActive = false;
+        atroDrainTimer = null;
+      });
       atroWaveSpeed = atroHitCounter * 0.9;
       atroWaveFrequency = atroHitCounter * 0.4;
       atroWaveAmplitude = atroHitCounter * 0.03;
@@ -769,6 +822,7 @@ class RetroPlayState extends Module {
         loadSakuMechanic();
       }
 
+      PlayState.instance.health -= 0.01;
       var increase:Float = sakuAlpha + sakuAlphaIncrease <= 1 ? sakuAlphaIncrease : 1;
 
       sakuTargetAlpha = (sakuAlpha + increase) * 1.2;
@@ -790,9 +844,15 @@ class RetroPlayState extends Module {
         dozircMechanicTimer = null;
       }
 
-      var time:Float = 4;
-      if (dozircHitCounter < 4) dozircHitCounter += 1;
+      var time:Float = switch (PlayState.instance.currentDifficulty.toLowerCase()) {
+        case 'easy': 2;
+        case 'hard': 5;
+        default: 3.5;
+      };
+      dozircHitCounter = 1;
       dozircHits += 1;
+
+      activateDozircShaderEffect(time);
 
       retroGameUI.scriptCall('playDozircBarAnim', [event.note.noteData.getDirection(), time]);
       dozircMechanicTimer = new FlxTimer(globalTimerManager).start(time, function(tmr:FlxTimer) {
@@ -802,6 +862,8 @@ class RetroPlayState extends Module {
         }
         retroGameUI.scriptCall('resetDozircAnim', []);
         dozircHitCounter = 0;
+        // Start fading out the shader effect
+        deactivateDozircShaderEffect();
       });
 
       FlxG.sound.play(Paths.sound('noteSounds/Dozirc'));
@@ -1014,6 +1076,12 @@ class RetroPlayState extends Module {
           FunkinMemory.cacheTexture(Paths.image('notes/Dozirc_Note_Assets', 'shared'));
           FunkinMemory.cacheTexture(Paths.image('notes/splash/dozirc', 'shared'));
           FunkinMemory.cacheSound(Paths.sound("noteSounds/Dozirc", "shared"));
+          // Initialize SleepyheadShader for Dozirc effect
+          dozircShader = ScriptedFlxRuntimeShader.init('RetroSleepyheadShader');
+          dozircFilter = new ShaderFilter(dozircShader);
+          dozircShader.setFloat('flIntensity', 0);
+          dozircShader.setFloatArray('blurOffset', [0, 0]);
+          dozircShader.setBool('hasTransform', true);
         }
         if (loadedMechanics.contains('atrocean')) {
           atroHitCounter = 0;
@@ -1159,6 +1227,11 @@ class RetroPlayState extends Module {
         resetAtroMechanic(true);
       });
     } else {
+      if (atroDrainTimer != null) {
+        atroDrainTimer.cancel();
+        atroDrainTimer = null;
+      }
+      atroDrainActive = false;
       if (wiggleShader != null) {
         PlayState.instance.camHUD.filters.remove(wiggleFilter);
         wiggleShader = null;
@@ -1261,7 +1334,12 @@ class RetroPlayState extends Module {
     isDrugged = true;
     if (izzyTenSecondAch == null) izzyTenSecondAch = 0;
 
-    izzyMechanicTimer = new FlxTimer(globalTimerManager).start(6, function(tmr:FlxTimer) { // Ao completar o timer
+    var izzyDuration:Float = switch (PlayState.instance.currentDifficulty.toLowerCase()) {
+      case 'easy': 2;
+      case 'hard': 5;
+      default: 3.5;
+    };
+    izzyMechanicTimer = new FlxTimer(globalTimerManager).start(izzyDuration, function(tmr:FlxTimer) { // Ao completar o timer
       if (PlayState.instance == null) {
         izzyMechanicTimer = null;
         return;
@@ -1375,7 +1453,7 @@ class RetroPlayState extends Module {
         lockSprite.alpha = 1;
         webLockActive = true;
         tweens.push(
-          FlxTween.tween(lockSprite, {alpha: 0}, 0.3, {ease: FlxEase.quadOut, startDelay: 1, onComplete: function (_) {
+          FlxTween.tween(lockSprite, {alpha: 0}, 0.2, {ease: FlxEase.quadOut, startDelay: 0.65, onComplete: function (_) {
             isStrumLocked.set(dir, false);
             chainLockStates.set(dir, 0);
             chainLockInputs.set(dir, 0);
@@ -1705,7 +1783,11 @@ class RetroPlayState extends Module {
 
     // Capturar o valor localmente para uso nas closures
     final dir:Int = direction;
-    final loopDur = duration != null ? duration : 6.3;
+    final loopDur:Float = duration != null ? duration : switch (PlayState.instance.currentDifficulty.toLowerCase()) {
+      case 'easy': 2;
+      case 'hard': 5;
+      default: 3.5;
+    };
 
     var beamSprite = hydraBeamSprites[dir];
     if (beamSprite == null) return;
@@ -1799,7 +1881,8 @@ class RetroPlayState extends Module {
 
     // Health drain things
     if (poisonAmount > 0 && PlayState.instance.health > 0.01) {
-      var targetHealth = poisonAmount * 0.0125 * event.elapsed;
+      var poisonRate:Float = (songId != null && (songId.toLowerCase() == 'corruptro' || songId.toLowerCase() == 'corrupduo')) ? 0.025 : 0.0125;
+      var targetHealth = poisonAmount * poisonRate * event.elapsed;
       if (targetHealth > PlayState.instance.health) {
         PlayState.instance.health = 0.01;
       } else {
@@ -1807,12 +1890,10 @@ class RetroPlayState extends Module {
       }
     }
     if (dozircHitCounter > 0 && PlayState.instance.health > 0.01) {
-      var targetHealth = (dozircHitCounter * 0.5) * 0.22 * event.elapsed;
-      if (targetHealth > PlayState.instance.health) {
-        PlayState.instance.health = 0.01;
-      } else {
-        PlayState.instance.health -= targetHealth;
-      }
+      PlayState.instance.health = Math.max(0.01, PlayState.instance.health - 0.2 * event.elapsed);
+    }
+    if (atroDrainActive && PlayState.instance.health > 0.01) {
+      PlayState.instance.health = Math.max(0.01, PlayState.instance.health - 0.1 * event.elapsed);
     }
 
     // Winning plus icon animation (for characters that have it, like Zerktro.)
@@ -1880,6 +1961,11 @@ class RetroPlayState extends Module {
 
     if (wiggleShader != null) {
       wiggleShader.update(event.elapsed);
+    }
+
+    // Update Dozirc SleepyheadShader effect
+    if (dozircShaderActive) {
+      updateDozircShaderEffect(event.elapsed);
     }
 
     //var lockSpriteOffset:Array<Float, Float> = [ -20, -25 ];
@@ -2488,6 +2574,108 @@ class RetroPlayState extends Module {
     return percent / 100.0 * Constants.HEALTH_MAX;
   }
 
+  function activateDozircShaderEffect(duration:Float):Void {
+    if (dozircShader == null || dozircFilter == null) return;
+
+    if (PlayState.instance.camGame.filters == null) PlayState.instance.camGame.filters = [];
+    if (!PlayState.instance.camGame.filters.contains(dozircFilter)) {
+      PlayState.instance.camGame.filters.push(dozircFilter);
+    }
+
+    dozircSpiralAngle = 0;
+    dozircSpiralSpeed = dozircConfig.spiralInitialSpeed;
+    dozircSpiralRadius = 0;
+    dozircSpiralTargetRadius = dozircConfig.spiralTargetRadius;
+    dozircSpiralDeceleration = dozircConfig.spiralDeceleration;
+
+    dozircMechanicDuration = duration;
+    dozircMechanicElapsed = 0;
+
+    dozircIntensity = dozircConfig.intensityStart;
+
+    dozircCamOffsetX = 0;
+    dozircCamOffsetY = 0;
+    dozircShaderActive = true;
+
+    dozircShader.setFloat('flIntensity', dozircIntensity);
+    dozircShader.setFloatArray('blurOffset', [0, 0]);
+  }
+
+  function deactivateDozircShaderEffect():Void {
+    if (!dozircShaderActive) return;
+    cleanupDozircShader();
+  }
+
+  function cleanupDozircShader():Void {
+    dozircShaderActive = false;
+    dozircIntensity = 0;
+    dozircMechanicElapsed = 0;
+    dozircMechanicDuration = 0;
+
+    if (PlayState.instance != null && PlayState.instance.camGame != null && PlayState.instance.camGame.filters != null) {
+      PlayState.instance.camGame.filters.remove(dozircFilter);
+    }
+
+    if (dozircConfig.cameraResetOnDeactivate && PlayState.instance != null && PlayState.instance.camGame != null) {
+      PlayState.instance.camGame.x = 0;
+      PlayState.instance.camGame.y = 0;
+    }
+
+    if (dozircShader != null) {
+      dozircShader.setFloat('flIntensity', 0);
+      dozircShader.setFloatArray('blurOffset', [0, 0]);
+    }
+  }
+
+  function updateDozircShaderEffect(elapsed:Float):Void {
+    if (!dozircShaderActive || dozircShader == null) return;
+
+    dozircMechanicElapsed += elapsed;
+
+    var progress = dozircMechanicDuration > 0 ? Math.min(1.0, dozircMechanicElapsed / dozircMechanicDuration) : 1.0;
+
+    if (progress >= 1.0) {
+      cleanupDozircShader();
+      return;
+    }
+
+    var intensityProgress = Math.pow(progress, dozircConfig.intensityCurveExponent);
+    var spiralProgress = Math.pow(progress, dozircConfig.spiralCurveExponent);
+
+    dozircIntensity = FlxMath.lerp(dozircConfig.intensityStart, dozircConfig.intensityEnd, intensityProgress);
+
+    var angleCos = Math.cos(dozircSpiralAngle);
+    var angleSin = Math.sin(dozircSpiralAngle);
+
+    var horizontalFactor = Math.abs(angleCos);
+    var decelFactor = 1 - (horizontalFactor * (1 - dozircSpiralDeceleration) * elapsed * dozircConfig.spiralDecelMultiplier);
+    decelFactor = Math.max(dozircConfig.spiralMinSpeedFactor, decelFactor);
+
+    var currentSpiralSpeed = dozircConfig.spiralInitialSpeed * (1.0 - spiralProgress);
+    dozircSpiralSpeed = currentSpiralSpeed * decelFactor;
+    dozircSpiralAngle += dozircSpiralSpeed * elapsed;
+
+    var targetRadius = dozircConfig.spiralTargetRadius * (1.0 - spiralProgress);
+    if (dozircSpiralRadius < targetRadius) {
+      dozircSpiralRadius = Math.min(targetRadius, dozircSpiralRadius + dozircConfig.spiralRadiusGrowSpeed * elapsed);
+    } else {
+      dozircSpiralRadius = targetRadius;
+    }
+
+    dozircCamOffsetX = Math.cos(dozircSpiralAngle) * dozircSpiralRadius;
+    dozircCamOffsetY = Math.sin(dozircSpiralAngle) * dozircSpiralRadius;
+
+    if (PlayState.instance != null && PlayState.instance.camGame != null) {
+      PlayState.instance.camGame.x = dozircCamOffsetX;
+      PlayState.instance.camGame.y = dozircCamOffsetY;
+    }
+
+    var blurScale = dozircConfig.blurOffsetScale * (1.0 - progress);
+    dozircShader.setFloatArray('blurOffset', [angleCos * blurScale, angleSin * blurScale]);
+
+    dozircShader.setFloat('flIntensity', dozircIntensity);
+  }
+
   function onSongRetry(event:ScriptEvent)
 	{
 	  super.onSongRetry(event);
@@ -2536,6 +2724,16 @@ class RetroPlayState extends Module {
     dozircHitCounter = 0;
     dozircHits = 0;
     electricSpawned = 0;
+
+    if (dozircShaderActive) {
+      cleanupDozircShader();
+    }
+        dozircMechanicTimer = null;
+    dozircHitCounter = 0;
+    dozircHits = 0;
+    electricSpawned = 0;
+    dozircMechanicElapsed = 0;
+    dozircMechanicDuration = 0;
 
     poisonAmount = 0;
     if (forceNotesAlpha != null) forceNotesAlpha = 0.5;
@@ -2656,6 +2854,10 @@ class RetroPlayState extends Module {
         if (tween != null) tween.cancel();
       atroMechanicTweens = [];
     }
+
+    if (dozircShaderActive) {
+      cleanupDozircShader();
+    }
   }
 
   override public function onSongEvent(event:SongEventScriptEvent):Void
@@ -2742,6 +2944,16 @@ class RetroPlayState extends Module {
       izzyMechanicTimer.cancel();
       izzyMechanicTimer = null;
     }
+
+    if (dozircShaderActive) {
+      cleanupDozircShader();
+    }
+        dozircMechanicTimer = null;
+    dozircHitCounter = 0;
+    dozircHits = 0;
+    electricSpawned = 0;
+    dozircMechanicElapsed = 0;
+    dozircMechanicDuration = 0;
 
     // Resetar chain locks
     for (i in 0...4) {
@@ -2878,6 +3090,12 @@ class RetroPlayState extends Module {
     sakuAlpha = 0;
     sakuTargetAlpha = 0;
     sakuTime = 0;
+
+    if (dozircShaderActive) {
+      cleanupDozircShader();
+    }
+        dozircShader = null;
+    dozircFilter = null;
 
     removeInsatianHoles(true);
 

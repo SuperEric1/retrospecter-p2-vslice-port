@@ -13,8 +13,8 @@ class MixterCharacter extends SparrowCharacter {
 	}
 
 	var canTakeDamage:Bool = true;
-	var loss = Constants.HEALTH_SICK_BONUS * 1.4;
-	var min = HealthIcon.LOSING_THRESHOLD * 0.9;
+	var loss:Float = 0.02;
+	var min:Float = 0.5;
 
 	function onNoteHit(event:HitNoteScriptEvent) {
 		if (PlayState.instance == null) return;
@@ -25,13 +25,7 @@ class MixterCharacter extends SparrowCharacter {
 					return;
 			}
 
-			if (canTakeDamage && PlayState.instance.health > min) {
-				if (min > PlayState.instance.health) {
-					PlayState.instance.health = min;
-					return;
-				}
-				PlayState.instance.health -= loss;
-			}
+			if (canTakeDamage && PlayState.instance.health >= min) PlayState.instance.health -= loss;
 		}
 		super.onNoteHit(event);
 	}
@@ -55,7 +49,7 @@ class MixterCharacter extends SparrowCharacter {
 						PlayState.instance.health = min;
 						return;
 					}
-					PlayState.instance.health -= loss * event.elapsed;
+					PlayState.instance.health -= loss * event.elapsed * 7;
 				}
 			}
 		}

@@ -1,0 +1,23 @@
+import flixel.addons.display.FlxRuntimeShader;
+import funkin.Paths;
+
+class RetroSleepyheadShader extends FlxRuntimeShader
+{
+	public function new()
+	{
+		super(Assets.getText(Paths.frag('SleepyheadShader')));
+		this.setFloat('flIntensity', 0.0);
+		this.setFloatArray('blurOffset', [0.0, 0.0]);
+		this.setBool('hasTransform', true);
+	}
+
+	public function setIntensity(intensity:Float):Void
+	{
+		this.setFloat('flIntensity', intensity);
+	}
+
+	public function setBlurOffset(x:Float, y:Float):Void
+	{
+		this.setFloatArray('blurOffset', [x, y]);
+	}
+}
