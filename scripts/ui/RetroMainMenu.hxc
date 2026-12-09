@@ -88,6 +88,7 @@ class RetroMainMenu extends MusicBeatState
   var pagesMenuClips:Array<Array<FlxRect>> = [[], []];
   var pagesMenuSpacingWidths:Array<Array<Float>> = [[], []];
   var pagesMenuOriginalX:Array<Array<Float>> = [[], []];
+  var pagesMenuOriginalY:Array<Array<Float>> = [[], []];
   var pagesMenuBorderOriginalX:Array<Array<Float>> = [[], []];
   var pagesMenuFullScale:Array<Array<Float>> = [[], []];
   var pagesMenuStartIndex:Array<Int> = [-1, -1];
@@ -101,6 +102,8 @@ class RetroMainMenu extends MusicBeatState
   var camMain:FunkinCamera;
   var pageSlideDistance:Float;
   var pageTransitionTime:Float = 0.35;
+  static var firstTime:Bool = true;
+  static var TRANS_IN_TIME:Float = 0.3;
 
   // Estado
   var selectedIndex:Int = 0;
@@ -151,6 +154,7 @@ class RetroMainMenu extends MusicBeatState
       pagesMenuBorders[page] = [];
       pagesMenuSpacingWidths[page] = [];
       pagesMenuOriginalX[page] = [];
+      pagesMenuOriginalY[page] = [];
       pagesMenuBorderOriginalX[page] = [];
       pagesMenuFullScale[page] = [];
     }
@@ -381,7 +385,10 @@ class RetroMainMenu extends MusicBeatState
 
     var save:Save = Save.instance;
     if (save.modOptions.get('retroWasInExtrasMenu', false)) {
+      firstTime = false;
       startPageTransition(1, true);
+    } else if (firstTime) {
+        firstTransitionIn();
     };
 
     if (FlxG.onMobile) {
@@ -616,6 +623,7 @@ class RetroMainMenu extends MusicBeatState
       hitbox.y = item.y + (clip.y * sy); // Mantém a mesma altura/Y original
 
       pagesMenuOriginalX[page][i] = item.x;
+      pagesMenuOriginalY[page][i] = item.y;
       pagesMenuBorderOriginalX[page][i] = border != null ? border.x : 0;
 
       currentX += screenWidths[i] + finalSpacing;
@@ -993,6 +1001,38 @@ class RetroMainMenu extends MusicBeatState
     });
   }
 
+  function firstTransitionIn():Void
+  {
+    isBusy = true;
+    var duration:Float = TRANS_IN_TIME * 1.55;
+    for (i in 0...pagesMenuItems[0].length)
+    {
+      var item = pagesMenuItems[0][i];
+      var offY:Float = (i % 2 == 1) ? (FlxG.height + 10) : -(FlxG.height + 10);
+      var offX:Float = offY / 4.8888889;
+      var delay:Float = i * 0.125 * duration + 0.1;
+      var hitbox = pagesMenuHitboxes[0][i];
+      var border = pagesMenuBorders[0][i];
+      var targetX:Float = pagesMenuOriginalX[0][i];
+      var targetY:Float = pagesMenuOriginalY[0][i];
+
+      item.setPosition(targetX + offX, targetY + offY);
+      if (hitbox != null) hitbox.setPosition(hitbox.x + offX, hitbox.y + offY);
+      if (border != null) border.setPosition(border.x + offX, border.y + offY);
+
+      new FlxTimer().start(0.3, function(_:FlxTimer) {
+        FlxTween.tween(item, {x: targetX, y: targetY}, duration, {ease: FlxEase.expoOut, startDelay: delay});
+        if (hitbox != null) FlxTween.tween(hitbox, {x: hitbox.x - offX, y: hitbox.y - offY}, duration, {ease: FlxEase.expoOut, startDelay: delay});
+        if (border != null) FlxTween.tween(border, {x: border.x - offX, y: border.y - offY}, duration, {ease: FlxEase.expoOut, startDelay: delay});
+      });
+    }
+
+    new FlxTimer().start(duration * 1.25 + 0.25 + 0.3, function(_:FlxTimer) {
+      firstTime = false;
+      isBusy = false;
+    });
+  }
+
   function slideItemSet(item:FunkinSprite, hitbox:FlxObject, border:FunkinSprite, targetX:Float, targetBorderX:Float, ease:Dynamic, ?instant:Bool):Void
   {
     var deltaX:Float = targetX - item.x;
@@ -1325,6 +1365,7 @@ class RetroMainMenu extends MusicBeatState
   {
     canNavigate = false;
     rememberedSelectedIndex = selectedIndex;
+    firstTime = true;
     FunkinSound.playOnce(Paths.sound('cancelMenu'));
     saveThemeTime();
 
